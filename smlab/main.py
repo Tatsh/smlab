@@ -79,6 +79,8 @@ if TYPE_CHECKING:
     from numpy.typing import NDArray
     import numpy as np
 
+    from .typing import StreamJumps
+
 __all__ = (
     'DEFAULT_METERS',
     'IMAGE_DIRECTORY',
@@ -846,6 +848,23 @@ def _load_chart_model(
     ),
 )
 @click.option(
+    '--jumps',
+    default=0.0,
+    help=(
+        'Largest share of rows that may have two or more notes. Zero uses the default for the '
+        'style, 0.08 for a pad.'
+    ),
+)
+@click.option(
+    '--stream-jumps',
+    type=click.Choice(('any', 'downbeat', 'none')),
+    default='any',
+    help=(
+        'Where a jump may land inside a run of eighths or faster: anywhere, only on the first '
+        'beat of a measure, or nowhere.'
+    ),
+)
+@click.option(
     '--triplets/--no-triplets',
     default=False,
     help='Also place notes on the twelfth grid. Off by default; 74%% of charts never do.',
@@ -930,6 +949,8 @@ def generate(  # ruff: ignore[too-many-positional-arguments]
     svg: bool,  # ruff: ignore[boolean-type-hint-positional-argument]
     balance: float,
     crossovers: float | None,
+    jumps: float,
+    stream_jumps: str,
     fmt: Format,
     triplets: bool,  # ruff: ignore[boolean-type-hint-positional-argument]
     mines: bool,  # ruff: ignore[boolean-type-hint-positional-argument]
@@ -991,11 +1012,13 @@ def generate(  # ruff: ignore[too-many-positional-arguments]
             difficulty=name,
             meter=rating,
             holds=holds,
+            jumps=jumps,
             mines=mines,
             nps=nps,
             rolls=rolls,
             scale=int(scale),
             seed=seed + index,
+            stream_jumps=cast('StreamJumps', stream_jumps),
             style=cast('Style', style),
             temperature=temperature,
             triplets=triplets,

@@ -47,6 +47,23 @@ stops one. Across 221 keyboard-marked corpus charts rated ten and above the long
 the median, 5 at the seventy-fifth percentile and 8 at the ninetieth, against a measured 19 with no
 cap at all. Six sits between the corpus p75 and p90.
 """
+_JUMP_DECAY = 0.95
+"""
+How much the recent record of jumps fades with each row.
+
+The record covers about the last twenty rows, two to three measures of eighths.
+
+:meta hide-value:
+"""
+_LOCAL_JUMP_FACTOR = 1.5
+"""
+How far over the jump share the recent rows may run.
+
+Half again over the chart-wide share lets a chorus jump more than a verse. On two generated songs
+the chart-wide totals did not change, and the most jumps inside 2 seconds fell from 11 to 3.
+
+:meta hide-value:
+"""
 
 
 class Budget:
@@ -74,6 +91,8 @@ class Budget:
         self._repeats = 0
         self._rows = 0
         self._jumps = 0
+        self._recent_rows = 0.0
+        self._recent_jumps = 0.0
 
     def crossed(self, allowance: float) -> frozenset[int]:
         """
@@ -188,6 +207,11 @@ class Budget:
         """
         Report whether the chart has used up its jumps.
 
+        The share applies to the whole chart and to the last twenty or so rows. With only the
+        chart-wide share, allowance unspent in a sparse verse is spent in one clump at the last
+        chorus. One generated chart put 40 of its 80 jumps in 23 seconds, up to 11 of them inside 2
+        seconds.
+
         Parameters
         ----------
         allowance : float
@@ -198,7 +222,9 @@ class Budget:
         bool
             Whether the next row must be a single note.
         """
-        return self._jumps > allowance * max(self._rows, 1)
+        return self._jumps > allowance * max(self._rows, 1) or self._recent_jumps > (
+            _LOCAL_JUMP_FACTOR * allowance * max(self._recent_rows, 1.0)
+        )
 
     def record(self, stepped: frozenset[int], codes: list[int], *, in_run: bool) -> None:
         """
@@ -215,8 +241,11 @@ class Budget:
         """
         self.usage *= USAGE_DECAY
         self._rows += 1
+        self._recent_rows = self._recent_rows * _JUMP_DECAY + 1
+        self._recent_jumps *= _JUMP_DECAY
         if len(stepped) > 1:
             self._jumps += 1
+            self._recent_jumps += 1
         if stepped == self._last and len(stepped) == 1:
             self._repeats += 1
         else:

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
 import pytest
 
@@ -18,6 +20,9 @@ from smlab.constraints import (
 from smlab.encoder import MEASURE_SLOTS
 from smlab.generate import GenerationConfig
 from smlab.vocab import Vocabulary, encode_row
+
+if TYPE_CHECKING:
+    from smlab.typing import StreamJumps
 
 _LEFT, _DOWN, _UP, _RIGHT = range(4)
 _PANEL_INDEX = {'L': _LEFT, 'D': _DOWN, 'U': _UP, 'R': _RIGHT}
@@ -96,6 +101,51 @@ def test_a_jump_needs_room_on_both_sides(vocabulary: Vocabulary) -> None:
     assert (1, 0, 0, 1) not in _permitted(vocabulary, tight)
     roomy = allowed(vocabulary, GenerationConfig(), {}, frozenset(), _ROOMY, _ROOMY, frozenset())
     assert (1, 0, 0, 1) in _permitted(vocabulary, roomy)
+
+
+@pytest.mark.parametrize(
+    ('stream_jumps', 'downbeat', 'in_stream', 'expected'),
+    [
+        ('any', False, True, True),
+        ('downbeat', False, True, False),
+        ('downbeat', True, True, True),
+        ('none', True, True, False),
+        ('none', False, False, True),
+    ],
+)
+def test_jumps_inside_a_run_follow_the_stream_setting(
+    vocabulary: Vocabulary,
+    stream_jumps: StreamJumps,
+    *,
+    downbeat: bool,
+    in_stream: bool,
+    expected: bool,
+) -> None:
+    mask = allowed(
+        vocabulary,
+        GenerationConfig(stream_jumps=stream_jumps),
+        {},
+        frozenset(),
+        _ROOMY,
+        _ROOMY,
+        frozenset(),
+        downbeat=downbeat,
+        in_stream=in_stream,
+    )
+    assert ((1, 0, 0, 1) in _permitted(vocabulary, mask)) is expected
+    assert (1, 0, 0, 0) in _permitted(vocabulary, mask)
+
+
+def test_a_barred_stream_jump_is_given_up_with_the_fast_jump_rule(vocabulary: Vocabulary) -> None:
+    config = GenerationConfig(stream_jumps='none')
+    strict = allowed(
+        vocabulary, config, {}, frozenset(), _ROOMY, _ROOMY, frozenset(), in_stream=True, relax=2
+    )
+    assert (1, 0, 0, 1) not in _permitted(vocabulary, strict)
+    relaxed = allowed(
+        vocabulary, config, {}, frozenset(), _ROOMY, _ROOMY, frozenset(), in_stream=True, relax=3
+    )
+    assert (1, 0, 0, 1) in _permitted(vocabulary, relaxed)
 
 
 def test_feet_never_get_three_panels_at_once(vocabulary: Vocabulary) -> None:
@@ -220,6 +270,20 @@ def test_freezes_and_jumps_run_out(vocabulary: Vocabulary) -> None:
         budget.record(frozenset({_LEFT, _RIGHT}), [1, 0, 0, 1], in_run=False)
     assert budget.freezes_spent(0.04)
     assert budget.jumps_spent(0.08)
+
+
+def test_jumps_unspent_in_a_sparse_stretch_cannot_be_spent_in_one_clump() -> None:
+    budget = Budget()
+    for _ in range(200):
+        budget.record(frozenset({_LEFT}), [1, 0, 0, 0], in_run=False)
+    clump = 0
+    while not budget.jumps_spent(0.08):
+        budget.record(frozenset({_LEFT, _RIGHT}), [1, 0, 0, 1], in_run=False)
+        clump += 1
+    assert clump < 5
+    for _ in range(40):
+        budget.record(frozenset({_LEFT}), [1, 0, 0, 0], in_run=False)
+    assert not budget.jumps_spent(0.08)
 
 
 def test_a_run_of_one_arrow_is_capped() -> None:

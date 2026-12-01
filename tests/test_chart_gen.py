@@ -24,6 +24,8 @@ if TYPE_CHECKING:
 
     from pytest_mock import MockerFixture
 
+    from smlab.typing import StreamJumps
+
 _RATE = 22050
 _BPM = 150.0
 _CPU = torch.device('cpu')
@@ -269,6 +271,45 @@ def test_a_keyboard_chart_may_step_a_panel_again_sooner() -> None:
         _CPU,
     )
     assert _closest_repeat(keys) <= _closest_repeat(feet)
+
+
+def _jumps_in_streams(rows: list[tuple[int, list[int]]]) -> list[int]:
+    """Return the slots of jumps whose struck neighbours are both an eighth away or closer."""
+    struck = [(slot, codes) for slot, codes in rows if _TAIL not in codes]
+    half_beat = SUBDIVISIONS_PER_BEAT // 2
+    return [
+        slot
+        for (before, _), (slot, codes), (after, _) in zip(
+            struck, struck[1:], struck[2:], strict=False
+        )
+        if sum(1 for code in codes if code in {1, 2}) > 1
+        and slot - before <= half_beat
+        and after - slot <= half_beat
+    ]
+
+
+def _decode_with_stream_jumps(stream_jumps: StreamJumps) -> list[tuple[int, list[int]]]:
+    # The untrained test model never picks a jump on its own. A high temperature flattens its
+    # preferences until it does.
+    config = GenerationConfig(
+        jumps=0.5, nps=6.0, seed=2, stream_jumps=stream_jumps, temperature=50.0
+    )
+    return generate_rows(_model(), _VOCABULARY, _features(measures=16), _TIMING, config, _CPU)
+
+
+def test_jumps_may_land_anywhere_in_a_run_by_default() -> None:
+    assert any(slot % MEASURE_SLOTS for slot in _jumps_in_streams(_decode_with_stream_jumps('any')))
+
+
+def test_jumps_inside_a_run_can_be_limited_to_downbeats() -> None:
+    assert all(
+        slot % MEASURE_SLOTS == 0
+        for slot in _jumps_in_streams(_decode_with_stream_jumps('downbeat'))
+    )
+
+
+def test_jumps_inside_a_run_can_be_barred() -> None:
+    assert not _jumps_in_streams(_decode_with_stream_jumps('none'))
 
 
 def test_notes_stay_on_the_sixteenth_grid_unless_triplets_are_asked_for() -> None:
