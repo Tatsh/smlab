@@ -3,15 +3,21 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import TypedDict
+from typing import Literal, TypedDict
 
-__all__ = ('ChartRecord', 'ProgressCallback', 'SongRecord', 'TimingEstimate')
+__all__ = ('ChartRecord', 'ProgressCallback', 'SongRecord', 'StreamJumps', 'TimingEstimate')
 
 ProgressCallback = Callable[[str, int, int], None]
 """
 Reports the progress of a download: file name, bytes received, and total expected.
 
 The total is zero when the server does not say how large the file is.
+
+:meta hide-value:
+"""
+StreamJumps = Literal['any', 'downbeat', 'none']
+"""
+Where a jump may land inside a run: anywhere, only on the first beat of a measure, or nowhere.
 
 :meta hide-value:
 """

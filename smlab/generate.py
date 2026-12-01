@@ -14,6 +14,7 @@ import logging
 
 if TYPE_CHECKING:
     from .playability import Style
+    from .typing import StreamJumps
 
 __all__ = (
     'CLASSIC_SCALE',
@@ -292,6 +293,14 @@ class GenerationConfig:
     """Rating scale the meter is on. One of :py:data:`SCALES`."""
     seed: int = 0
     """Seed for the sampling generator."""
+    stream_jumps: StreamJumps = 'any'
+    """
+    Where a jump may land inside a run of eighths or faster.
+
+    ``any`` places no limit beyond the rule against fast jumps. ``downbeat`` permits a jump inside
+    a run only on the first beat of a measure, the accent a charter marks with one. ``none`` bars
+    jumps inside a run entirely.
+    """
     style: Style = 'feet'
     """
     Which physical constraints to respect.
