@@ -27,7 +27,7 @@ level margin: \\n[rst2man-indent\\n[rst2man-indent-level]]
 .\" new: \\n[rst2man-indent\\n[rst2man-indent-level]]
 .in \\n[rst2man-indent\\n[rst2man-indent-level]]u
 ..
-.TH "SMLAB" "1" "Nov 04, 2026" "0.1.1" "smlab"
+.TH "SMLAB" "1" "Dec 01, 2026" "0.1.1" "smlab"
 .SH NAME
 smlab \- smlab v0.1.1
 .SH COMMAND REFERENCE
@@ -325,6 +325,21 @@ How hard to pull the four panels towards equal use. Zero leaves the model alone,
 .TP
 .B \-\-crossovers <crossovers>
 Share of streamed notes that may land on a crossed foot. Omit for the measured default, or pass 0 to bar crossovers entirely. A sixteenth stream is held to a fraction of whatever applies.
+.UNINDENT
+.INDENT 0.0
+.TP
+.B \-\-jumps <jumps>
+Largest share of rows that may have two or more notes. Zero uses the default for the style, 0.08 for a pad.
+.UNINDENT
+.INDENT 0.0
+.TP
+.B \-\-stream\-jumps <stream_jumps>
+Where a jump may land inside a run of eighths or faster: anywhere, only on the first beat of a measure, or nowhere.
+.INDENT 7.0
+.TP
+.B Options
+any | downbeat | none
+.UNINDENT
 .UNINDENT
 .INDENT 0.0
 .TP

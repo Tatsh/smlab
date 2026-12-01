@@ -59,6 +59,8 @@ _CHUNK_SLOTS = 3072
 _CLASSIC_SCALE = 10
 _MAX_DELTA = MAX_DELTA
 _CONTEXT_STEPS = WINDOW_STEPS
+_HALF_BEAT = SUBDIVISIONS_PER_BEAT // 2
+"""Grid slots in an eighth note, the widest gap inside a run for the rule on jumps in streams."""
 _PRIOR_WEIGHT = 0.25
 """
 How much of the metric prior to keep when ranking slots.
@@ -299,6 +301,10 @@ def generate_rows(  # ruff: ignore[too-many-locals]
                 budget.crossed(config.crossover_share) | budget.stale(),
                 busy=tight[step],
                 crowded_jumps=budget.jumps_spent(config.jump_share),
+                downbeat=slot % MEASURE_SLOTS == 0,
+                in_stream=slot - previous_slot <= _HALF_BEAT
+                and step + 1 < len(slots)
+                and slots[step + 1] - slot <= _HALF_BEAT,
                 overrun=budget.overrun(config.crossover_share),
                 spent=budget.freezes_spent(config.holds),
             )

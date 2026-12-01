@@ -70,6 +70,35 @@ def _rationed(codes: tuple[int, ...], config: GenerationConfig, *, spent: bool) 
     return spent and HOLD_CODE in codes
 
 
+def _barred_in_stream(config: GenerationConfig, *, downbeat: bool, in_stream: bool) -> bool:
+    """
+    Report whether a jump at this row would land inside a run where the settings bar one.
+
+    Parameters
+    ----------
+    config : GenerationConfig
+        Generation settings.
+    downbeat : bool
+        Whether the row falls on the first beat of a measure.
+    in_stream : bool
+        Whether the notes either side of the row are both half a beat away or closer.
+
+    Returns
+    -------
+    bool
+        Whether a jump is barred here.
+    """
+    if not in_stream:
+        return False
+    match config.stream_jumps:
+        case 'none':
+            return True
+        case 'downbeat':
+            return not downbeat
+        case _:
+            return False
+
+
 def allowed(
     vocabulary: Vocabulary,
     config: GenerationConfig,
@@ -81,6 +110,8 @@ def allowed(
     *,
     busy: bool = False,
     crowded_jumps: bool = False,
+    downbeat: bool = False,
+    in_stream: bool = False,
     overrun: frozenset[int] = frozenset(),
     relax: int = 0,
     spent: bool = False,
@@ -109,6 +140,10 @@ def allowed(
         Whether the passage around this row is too dense to pin a foot.
     crowded_jumps : bool
         Whether the chart has used its allowance of two-note rows.
+    downbeat : bool
+        Whether this row falls on the first beat of a measure.
+    in_stream : bool
+        Whether the notes either side of this row are both half a beat away or closer.
     overrun : frozenset[int]
         Panels that would carry a stretch of crossed steps past its cap. Unlike ``crossed`` this is
         never given up.
@@ -145,8 +180,13 @@ def allowed(
             continue
         if overrun and stepped & overrun:
             continue
-        if relax < _RELAX_JUMPS and (
-            config.style == 'feet' and room_seconds < _MIN_JUMP_SECONDS and len(stepped) > 1
+        if (
+            relax < _RELAX_JUMPS
+            and len(stepped) > 1
+            and (
+                (config.style == 'feet' and room_seconds < _MIN_JUMP_SECONDS)
+                or _barred_in_stream(config, downbeat=downbeat, in_stream=in_stream)
+            )
         ):
             continue
         if relax < _RELAX_RATIONS and (
@@ -172,6 +212,8 @@ def permitted(
     crowded_jumps: bool,
     overrun: frozenset[int],
     spent: bool,
+    downbeat: bool = False,
+    in_stream: bool = False,
 ) -> NDArray[np.bool_]:
     """
     Build the usable-pattern mask, giving up preferences before rules.
@@ -179,9 +221,9 @@ def permitted(
     All the constraints can bite at once, and when they do something still has to be placed.
     Dropping them all together is what lets a chart meant for two feet come out with a panel
     repeating every 89 milliseconds. They are given up in order of how much they matter: crossover
-    balance first, then the freeze and mine rations, then the rule against fast jumps. Hold
-    consistency and the jack limit are never given up, because a chart that breaks the first will
-    not load and one that breaks the second cannot be danced.
+    balance first, then the freeze and mine rations, then the rules against fast jumps and jumps
+    inside a run. Hold consistency and the jack limit are never given up, because a chart that
+    breaks the first will not load and one that breaks the second cannot be danced.
 
     Parameters
     ----------
@@ -207,6 +249,10 @@ def permitted(
         Panels that would carry a stretch of crossed steps past its cap.
     spent : bool
         Whether the chart has used its allowance of freeze notes.
+    downbeat : bool
+        Whether this row falls on the first beat of a measure.
+    in_stream : bool
+        Whether the notes either side of this row are both half a beat away or closer.
 
     Returns
     -------
@@ -224,6 +270,8 @@ def permitted(
             crossed,
             busy=busy,
             crowded_jumps=crowded_jumps,
+            downbeat=downbeat,
+            in_stream=in_stream,
             overrun=overrun,
             relax=relax,
             spent=spent,
@@ -243,6 +291,8 @@ def permitted(
         crossed,
         busy=busy,
         crowded_jumps=crowded_jumps,
+        downbeat=downbeat,
+        in_stream=in_stream,
         relax=_RELAX_JUMPS,
         spent=spent,
     )
