@@ -860,8 +860,8 @@ def _load_chart_model(
     type=click.Choice(('any', 'downbeat', 'none')),
     default='any',
     help=(
-        'Where a jump may land inside a run of eighths or faster: anywhere, only on the first '
-        'beat of a measure, or nowhere.'
+        'Where a jump may land inside a stream (gaps of an eighth or 0.35 seconds at most): '
+        'anywhere, only on the first beat of a measure, or nowhere.'
     ),
 )
 @click.option(

@@ -11,9 +11,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- `generate --stream-jumps any|downbeat|none` sets where a jump may land inside a run of eighths or
-  faster. `downbeat` permits one only on the first beat of a measure, and `none` bars them. The
-  default, `any`, matches earlier releases.
+- `generate --stream-jumps any|downbeat|none` sets where a jump may land inside a stream, a run
+  whose gaps are an eighth or shorter or last 0.35 seconds or less. `downbeat` permits one only on
+  the first beat of a measure, and `none` bars them. The default, `any`, matches earlier releases.
 - `generate --jumps` sets the largest share of rows that may have two or more notes.
 
 ### Changed

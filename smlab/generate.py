@@ -295,8 +295,10 @@ class GenerationConfig:
     """Seed for the sampling generator."""
     stream_jumps: StreamJumps = 'any'
     """
-    Where a jump may land inside a run of eighths or faster.
+    Where a jump may land inside a stream.
 
+    A note is inside a stream when the gaps to both neighbours are an eighth or shorter, or last
+    0.35 seconds or less. At a fast tempo a whole beat is a skipped step to the player, not a rest.
     ``any`` places no limit beyond the rule against fast jumps. ``downbeat`` permits a jump inside
     a run only on the first beat of a measure, the accent a charter marks with one. ``none`` bars
     jumps inside a run entirely.
