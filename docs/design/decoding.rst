@@ -58,8 +58,9 @@ measured against:
    * - Fast jumps
      - 130 ms, from 44 thousand corpus jumps, of which 3.5 per cent follow a shorter gap.
    * - Jumps in streams
-     - Off by default. ``--stream-jumps downbeat`` permits a jump between two notes an eighth or
-       less away only on the first beat of a measure, and ``--stream-jumps none`` bars it.
+     - Off by default. ``--stream-jumps downbeat`` permits a jump inside a stream only on the first
+       beat of a measure, and ``--stream-jumps none`` bars it. A note is inside a stream when the
+       gaps to both neighbours are an eighth or shorter, or last 0.35 seconds or less.
    * - Freeze ration
      - 4 per cent of notes. Real charts sit at 3.9 per cent at the median; unrationed the model
        reaches for them about eight times that often.

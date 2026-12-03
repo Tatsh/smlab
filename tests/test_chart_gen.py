@@ -9,7 +9,7 @@ import pytest
 import soundfile as sf  # type: ignore[import-untyped]  # No stubs are published.
 import torch
 
-from smlab.chart.gen import encode_song, generate_rows, separate_song, song_features
+from smlab.chart.gen import encode_song, generate_rows, in_stream, separate_song, song_features
 from smlab.dataset import SUBDIVISIONS_PER_BEAT
 from smlab.encoder import MEASURE_SLOTS, EncoderConfig
 from smlab.features import FINE_SUBDIVISIONS, TOTAL_CHANNELS
@@ -310,6 +310,28 @@ def test_jumps_inside_a_run_can_be_limited_to_downbeats() -> None:
 
 def test_jumps_inside_a_run_can_be_barred() -> None:
     assert not _jumps_in_streams(_decode_with_stream_jumps('none'))
+
+
+@pytest.mark.parametrize(
+    ('bpm', 'gaps', 'expected'),
+    [
+        # At 107 BPM a whole beat lasts 0.56 seconds and is a rest.
+        (107.0, (SUBDIVISIONS_PER_BEAT // 2, SUBDIVISIONS_PER_BEAT // 2), True),
+        (107.0, (SUBDIVISIONS_PER_BEAT, SUBDIVISIONS_PER_BEAT // 2), False),
+        # At 184 BPM a whole beat lasts 0.33 seconds and is a skipped step inside the run.
+        (184.0, (SUBDIVISIONS_PER_BEAT, SUBDIVISIONS_PER_BEAT // 2), True),
+        (184.0, (SUBDIVISIONS_PER_BEAT, SUBDIVISIONS_PER_BEAT), True),
+        # Two beats at 184 BPM last 0.65 seconds and are a rest.
+        (184.0, (2 * SUBDIVISIONS_PER_BEAT, SUBDIVISIONS_PER_BEAT // 2), False),
+        (184.0, (SUBDIVISIONS_PER_BEAT // 2, 2 * SUBDIVISIONS_PER_BEAT), False),
+    ],
+)
+def test_a_rest_inside_a_stream_is_measured_in_seconds_as_well_as_beats(
+    bpm: float, gaps: tuple[int, int], *, expected: bool
+) -> None:
+    seconds_per_slot = 60.0 / bpm / SUBDIVISIONS_PER_BEAT
+    seconds = (gaps[0] * seconds_per_slot, gaps[1] * seconds_per_slot)
+    assert in_stream(gaps, seconds) is expected
 
 
 def test_notes_stay_on_the_sixteenth_grid_unless_triplets_are_asked_for() -> None:
