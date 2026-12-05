@@ -9,6 +9,19 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [unreleased]
 
+### Added
+
+- `generate --stream-jumps any|downbeat|none` sets where a jump may land inside a stream, a run
+  whose gaps are an eighth or shorter or last 0.35 seconds or less. `downbeat` permits one only on
+  the first beat of a measure, and `none` bars them. The default, `any`, matches earlier releases.
+- `generate --jumps` sets the largest share of rows that may have two or more notes.
+
+### Changed
+
+- The jump share also applies to the last twenty or so rows, at half again over the chart-wide
+  share. Previously a chart could spend the allowance from a sparse verse in one clump at the last
+  chorus (40 of 80 jumps in 23 seconds on one song).
+
 ## [0.1.1] - 2026-11-04
 
 ### Fixed

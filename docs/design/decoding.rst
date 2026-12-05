@@ -57,20 +57,25 @@ measured against:
        percentile is 150 ms and only 0.4 per cent fall under 130.
    * - Fast jumps
      - 130 ms, from 44 thousand corpus jumps, of which 3.5 per cent follow a shorter gap.
+   * - Jumps in streams
+     - Off by default. ``--stream-jumps downbeat`` permits a jump inside a stream only on the first
+       beat of a measure, and ``--stream-jumps none`` bars it. A note is inside a stream when the
+       gaps to both neighbours are an eighth or shorter, or last 0.35 seconds or less.
    * - Freeze ration
      - 4 per cent of notes. Real charts sit at 3.9 per cent at the median; unrationed the model
        reaches for them about eight times that often.
    * - Jump ration
-     - 8 per cent of rows for a pad, 14 for a keyboard. The corpus jump rate is flat from rating
-       five through seventeen.
+     - 8 per cent of rows for a pad, 14 for a keyboard, or ``--jumps``. The corpus jump rate is
+       flat from rating five through seventeen. The share also applies to the last twenty or so
+       rows, half again over, to stop a sparse verse saving its jumps for one clump.
    * - Crossovers
      - See below.
    * - Panel balance
      - See below.
 
 When every rule bites at once something still has to be placed, so they are surrendered in order of
-how much they matter: crossover balance first, then the freeze and mine rations, then the rule
-against fast jumps. Hold consistency and the jack limit are **never** surrendered, because a chart
+how much they matter: crossover balance first, then the freeze and mine rations, then the rules
+against fast jumps and jumps in streams. Hold consistency and the jack limit are **never** surrendered, because a chart
 that breaks the first will not load and one that breaks the second cannot be danced.
 
 Crossovers

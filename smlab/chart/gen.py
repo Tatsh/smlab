@@ -50,7 +50,7 @@ if TYPE_CHECKING:
     from smlab.timing import TimingData
     from smlab.vocab import Vocabulary
 
-__all__ = ('encode_song', 'generate_rows', 'separate_song', 'song_features')
+__all__ = ('encode_song', 'generate_rows', 'in_stream', 'separate_song', 'song_features')
 
 log = logging.getLogger(__name__)
 
@@ -59,6 +59,17 @@ _CHUNK_SLOTS = 3072
 _CLASSIC_SCALE = 10
 _MAX_DELTA = MAX_DELTA
 _CONTEXT_STEPS = WINDOW_STEPS
+_HALF_BEAT = SUBDIVISIONS_PER_BEAT // 2
+"""Grid slots in an eighth note. A gap this narrow or narrower never breaks a stream."""
+_STREAM_SECONDS = 0.35
+"""
+Widest gap in seconds that still does not break a stream.
+
+At a fast tempo a whole beat passes quickly. At 184 BPM a beat lasts 0.33 seconds, and a beat with
+no note in the middle of a run of eighths is a skipped step to the player, not a rest. Measuring
+only in beats would count it as a rest and let a jump land in the middle of the run. At 107 BPM a
+beat lasts 0.56 seconds and still counts as a rest.
+"""
 _PRIOR_WEIGHT = 0.25
 """
 How much of the metric prior to keep when ranking slots.
@@ -190,6 +201,31 @@ def encode_song(
     return torch.cat(encoded, dim=0), logits
 
 
+def in_stream(gaps: tuple[int, int], seconds: tuple[float, float]) -> bool:
+    """
+    Tell whether a note falls inside a stream.
+
+    A note is inside a stream when neither neighbouring gap is a rest. A gap is a rest when it is
+    wider than an eighth note and also lasts longer than :py:data:`_STREAM_SECONDS`.
+
+    Parameters
+    ----------
+    gaps : tuple[int, int]
+        Grid slots to the previous note and to the next note.
+    seconds : tuple[float, float]
+        The same two gaps in seconds.
+
+    Returns
+    -------
+    bool
+        Whether both neighbouring gaps are too short to be a rest.
+    """
+    return all(
+        slots <= _HALF_BEAT or length <= _STREAM_SECONDS
+        for slots, length in zip(gaps, seconds, strict=True)
+    )
+
+
 def generate_rows(  # ruff: ignore[too-many-locals]
     model: ChartModel,
     vocabulary: Vocabulary,
@@ -299,6 +335,9 @@ def generate_rows(  # ruff: ignore[too-many-locals]
                 budget.crossed(config.crossover_share) | budget.stale(),
                 busy=tight[step],
                 crowded_jumps=budget.jumps_spent(config.jump_share),
+                downbeat=slot % MEASURE_SLOTS == 0,
+                in_stream=step + 1 < len(slots)
+                and in_stream((slot - previous_slot, slots[step + 1] - slot), (gap, following)),
                 overrun=budget.overrun(config.crossover_share),
                 spent=budget.freezes_spent(config.holds),
             )
