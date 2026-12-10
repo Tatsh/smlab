@@ -9,11 +9,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [unreleased]
 
+## [0.2.0] - 2026-12-10
+
 ### Added
 
 - `generate --stream-jumps any|downbeat|none` sets where a jump may land inside a stream, a run
-  whose gaps are an eighth or shorter or last 0.35 seconds or less. `downbeat` permits one only on
-  the first beat of a measure, and `none` bars them. The default, `any`, matches earlier releases.
+  whose gaps are an eighth or shorter or last 0.35 seconds or less. `downbeat` permits a jump only
+  on the first beat of a measure, and `none` bars jumps inside a stream. The default, `any`, matches
+  earlier releases.
 - `generate --jumps` sets the largest share of rows that may have two or more notes.
 
 ### Changed
@@ -58,7 +61,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 First version.
 
-[unreleased]: https://github.com/Tatsh/smlab/compare/v0.1.1...HEAD
+[unreleased]: https://github.com/Tatsh/smlab/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Tatsh/smlab/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/Tatsh/smlab/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Tatsh/smlab/compare/v0.0.1...v0.1.0
 [0.0.1]: https://github.com/Tatsh/smlab/releases/tag/v0.0.1

@@ -7,7 +7,7 @@ local utils = import 'utils.libsonnet';
   primary_module: 'smlab',
   description: 'Generate StepMania dance-single charts from audio using machine learning.',
   keywords: ['audio', 'command line', 'dance dance revolution', 'machine learning', 'simfile', 'stepmania'],
-  version: '0.1.1',
+  version: '0.2.0',
   want_main: true,
   want_flatpak: true,
   // Librosa requires 3.12.
@@ -19,7 +19,7 @@ local utils = import 'utils.libsonnet';
   // Weights is hand-maintained. An installed copy downloads from the release matching its version,
   // so neither PyPI nor the release may go out without the weights attached.
   github+: { workflows+: { release_gate_workflows: ['Weights'] } },
-  security_policy_supported_versions: { '0.1.x': ':white_check_mark:' },
+  security_policy_supported_versions: { '0.2.x': ':white_check_mark:' },
   // torch's Linux wheels carry the CUDA runtime, so a bundle that takes what PyPI serves builds
   // out to 2.7 GB, over GitHub's 2 GiB limit for a release asset. Every bundled format is
   // therefore held to the CPU wheels, which is a real limitation of them: a GPU is available to
