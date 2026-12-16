@@ -53,7 +53,6 @@ coveragerc
 coverallsapp
 ctorch
 ctypes
-cuda
 cǽݯm
 dasharray
 dashcam
@@ -62,7 +61,6 @@ datatable
 datatables
 debugpy
 dejavu
-delenv
 demucs
 discimage
 displaybpm
@@ -319,7 +317,6 @@ undrafted
 unnormalised
 unrationed
 urؼgr
-usefixtures
 uܻqޮ
 varq
 varqph
