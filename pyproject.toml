@@ -235,6 +235,7 @@ max-statements = 100
 
 [tool.uv]
 cache-dir = ".uv-cache"
+constraint-dependencies = ["roman<5.3"]
 default-groups = "all"
 environments = [
   "sys_platform == 'linux'",
